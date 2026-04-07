@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP Study Schedule — Yuming</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --bg2: #161616;
+    --bg3: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --text2: #888;
+    --text3: #555;
+    --calc-bg: #0d1f35; --calc: #4fa3e8; --calc-border: #1a3a5c;
+    --apush-bg: #2a1200; --apush: #e87a3f; --apush-border: #4a2200;
+    --bio-bg: #001f14; --bio: #3ecf8e; --bio-border: #003d26;
+    --mt-bg: #241400; --mt: #f0a830; --mt-border: #3d2400;
+    --lang-bg: #1a0f2e; --lang: #a78bfa; --lang-border: #2e1a52;
+    --csp-bg: #2a0f1a; --csp: #f472b6; --csp-border: #4a1a30;
+    --free-bg: #1a1a1a; --free: #666; --free-border: #2a2a2a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 2.5rem 1.5rem;
+    position: sticky;
+    top: 0;
+    background: rgba(15,15,15,0.95);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .header-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .header-name {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .countdown {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .countdown-item { display: flex; flex-direction: column; align-items: flex-end; }
+  .countdown-num { font-size: 18px; font-weight: 500; color: var(--text); line-height: 1; }
+  .countdown-label { font-size: 10px; opacity: 0.5; margin-top: 2px; }
+
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    background: var(--bg);
+  }
+
+  .leg {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text2);
+  }
+
+  .leg-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  .main { padding: 1.5rem 2.5rem 4rem; }
+
+  .week-group { margin-bottom: 2.5rem; }
+
+  .week-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .days-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .day-cell {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 7px;
+    min-height: 90px;
+    transition: border-color 0.2s;
+  }
+
+  .day-cell:hover { border-color: var(--border2); }
+  .day-cell.weekend { background: var(--bg3); }
+  .day-cell.exam-day { border-width: 1.5px; }
+  .day-cell.past { opacity: 0.3; }
+  .day-cell.today { border-color: rgba(255,255,255,0.3) !important; }
+
+  .date-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text3);
+    margin-bottom: 5px;
+    line-height: 1.3;
+  }
+
+  .day-name { color: var(--text2); font-size: 10px; }
+
+  .exam-badge {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 8.5px;
+    font-weight: 500;
+    padding: 3px 5px;
+    border-radius: 3px;
+    margin-bottom: 5px;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+  }
+
+  .block {
+    font-size: 9.5px;
+    padding: 3px 5px;
+    border-radius: 4px;
+    margin-bottom: 3px;
+    line-height: 1.35;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .block.done { opacity: 0.35; text-decoration: line-through; }
+
+  .block .dur {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    opacity: 0.6;
+    display: block;
+    margin-top: 1px;
+  }
+
+  .warn-block {
+    font-size: 9.5px;
+    padding: 3px 5px;
+    border-radius: 4px;
+    margin-bottom: 3px;
+    background: var(--apush-bg);
+    color: #f0a830;
+    border: 1px solid #4a2200;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .free-block {
+    font-size: 9px;
+    padding: 3px 5px;
+    border-radius: 4px;
+    margin-bottom: 3px;
+    background: var(--free-bg);
+    color: var(--free);
+    border: 1px solid var(--free-border);
+    font-family: 'DM Mono', monospace;
+    line-height: 1.3;
+  }
+
+  .today-dot {
+    display: inline-block;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    margin-left: 4px;
+    vertical-align: middle;
+    margin-bottom: 1px;
+  }
+
+  @media (max-width: 900px) {
+    header { padding: 1.25rem 1.25rem 1rem; }
+    .legend { padding: 0.75rem 1.25rem; gap: 1rem; }
+    .main { padding: 1rem 1.25rem 3rem; }
+    .days-row { gap: 4px; }
+    .day-cell { padding: 5px 4px; min-height: 70px; }
+    .countdown { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-title">AP Study Schedule</div>
+    <div class="header-name">Yuming · Apr 7 → May 14</div>
+  </div>
+  <div class="countdown" id="countdown"></div>
+</header>
+
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:var(--calc)"></div>Calc BC</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--apush)"></div>APUSH</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--bio)"></div>Bio</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--mt)"></div>Music Theory</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--lang)"></div>Lang</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--csp)"></div>CSP</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--free)"></div>Free/scroll</div>
+</div>
+
+<div class="main" id="cal"></div>
+
+<script>
+const S = {
+  calc: { bg: 'var(--calc-bg)', color: 'var(--calc)', border: 'var(--calc-border)' },
+  apush: { bg: 'var(--apush-bg)', color: 'var(--apush)', border: 'var(--apush-border)' },
+  bio: { bg: 'var(--bio-bg)', color: 'var(--bio)', border: 'var(--bio-border)' },
+  mt: { bg: 'var(--mt-bg)', color: 'var(--mt)', border: 'var(--mt-border)' },
+  lang: { bg: 'var(--lang-bg)', color: 'var(--lang)', border: 'var(--lang-border)' },
+  csp: { bg: 'var(--csp-bg)', color: 'var(--csp)', border: 'var(--csp-border)' },
+};
+
+function b(s, l, m) { return { s, l, m }; }
+function f(l, m) { return { s: 'free', l, m }; }
+function w(l, m) { return { s: 'warn', l, m }; }
+
+const DNAMES = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+const cal = [
+  { weekLabel: 'Week 1 — Foundation', days: [
+    { date: 'Apr 6', dow: 0, past: true, blocks: [] },
+    { date: 'Apr 7', dow: 1, blocks: [b('bio','Bio content','45m'), b('mt','MT ear training','40m'), b('calc','Calc BC','35m'), f('Scroll/games','90m')] },
+    { date: 'Apr 8', dow: 2, blocks: [b('mt','MT dictation','40m'), b('apush','APUSH content','45m'), b('calc','Calc BC','30m')] },
+    { date: 'Apr 9', dow: 3, blocks: [b('calc','Calc BC','40m'), b('bio','Bio content','45m'), b('apush','APUSH content','40m'), f('Free','80m')] },
+    { date: 'Apr 10', dow: 4, blocks: [b('lang','Lang timed essay','45m'), b('mt','MT concepts','40m'), b('csp','CSP task','35m'), f('Scroll','75m')] },
+    { date: 'Apr 11', dow: 5, weekend: true, blocks: [b('calc','Calc BC','40m'), b('bio','Bio','40m'), b('apush','APUSH','35m'), f('Free','80m')] },
+    { date: 'Apr 12', dow: 6, weekend: true, blocks: [b('apush','APUSH DBQ','75m'), b('bio','Bio FRQ','70m'), b('calc','Calc BC','55m'), b('mt','MT ear training','50m'), f('Free','2h+')] },
+  ]},
+  { weekLabel: 'Week 2 — FRQ Focus', days: [
+    { date: 'Apr 13', dow: 0, blocks: [b('calc','Calc BC','40m'), b('bio','Bio FRQ','45m'), b('mt','MT aural','40m'), f('Free','75m')] },
+    { date: 'Apr 14', dow: 1, blocks: [b('apush','APUSH LEQ timed','60m'), b('bio','Bio content','40m'), b('calc','Calc BC','35m'), b('mt','MT dictation','35m'), f('Free','55m')] },
+    { date: 'Apr 15', dow: 2, blocks: [b('mt','MT part-writing','45m'), b('calc','Calc BC','35m'), b('apush','APUSH','35m')] },
+    { date: 'Apr 16', dow: 3, blocks: [b('bio','Bio FRQ timed','55m'), b('apush','APUSH SAQ','50m'), b('calc','Calc BC','40m'), b('csp','CSP task','30m'), f('Free','65m')] },
+    { date: 'Apr 17', dow: 4, blocks: [b('lang','Lang essay','45m'), b('mt','MT sight-singing','40m'), b('bio','Bio','40m'), f('Scroll','90m')] },
+    { date: 'Apr 18', dow: 5, weekend: true, blocks: [b('calc','Calc BC','45m'), b('apush','APUSH DBQ','55m'), b('mt','MT aural','35m'), f('Free','75m')] },
+    { date: 'Apr 19', dow: 6, weekend: true, blocks: [b('bio','Bio full FRQ set','90m'), b('apush','APUSH essays','80m'), b('calc','Calc BC mock','70m'), b('mt','MT full mock','55m'), f('Free','2.5h')] },
+  ]},
+  { weekLabel: 'Week 3 — Mock Exams', days: [
+    { date: 'Apr 20', dow: 0, blocks: [b('calc','Calc BC','40m'), b('bio','Bio gaps','45m'), b('mt','MT aural','40m'), f('Free','75m')] },
+    { date: 'Apr 21', dow: 1, blocks: [b('apush','APUSH mock MCQ','55m'), b('bio','Bio MCQ timed','50m'), b('calc','Calc BC','40m'), b('mt','MT dictation','35m'), f('Free','60m')] },
+    { date: 'Apr 22', dow: 2, blocks: [b('mt','MT part-writing','45m'), b('calc','Calc BC','35m'), b('apush','APUSH','35m')] },
+    { date: 'Apr 23', dow: 3, blocks: [b('bio','Bio FRQ','55m'), b('apush','APUSH LEQ','50m'), b('calc','Calc BC','40m'), b('lang','Lang essay','40m'), f('Free','55m')] },
+    { date: 'Apr 24', dow: 4, blocks: [b('mt','MT ear training','40m'), b('bio','Bio','45m'), b('apush','APUSH','40m'), f('Scroll','95m')] },
+    { date: 'Apr 25', dow: 5, weekend: true, blocks: [b('calc','Calc BC mock','55m'), b('bio','Bio review','45m'), b('mt','MT aural','35m'), f('Free','75m')] },
+    { date: 'Apr 26', dow: 6, weekend: true, blocks: [b('apush','APUSH full mock','110m'), b('bio','Bio full mock','95m'), b('calc','Calc BC','65m'), b('mt','MT mock','55m'), f('Decompress','2.5h')] },
+  ]},
+  { weekLabel: 'Week 4 — Final Sprint  ⚠ CSP due Apr 30', days: [
+    { date: 'Apr 27', dow: 0, blocks: [b('calc','Calc BC','40m'), b('bio','Bio final review','50m'), b('mt','MT aural','40m'), f('Free','70m')] },
+    { date: 'Apr 28', dow: 1, blocks: [b('apush','APUSH review','50m'), b('bio','Bio FRQ review','50m'), b('calc','Calc BC','40m'), b('mt','MT dictation','35m'), f('Free','65m')] },
+    { date: 'Apr 29', dow: 2, blocks: [w('CSP task — due TOMORROW','finalize!'), b('calc','Calc BC','30m'), b('mt','MT','30m')] },
+    { date: 'Apr 30', dow: 3, blocks: [w('CSP due 11:59pm — SUBMIT','tonight!'), b('bio','Bio light review','40m'), b('calc','Calc BC','40m'), b('lang','Lang essay','40m'), f('Free','80m')] },
+    { date: 'May 1', dow: 4, blocks: [b('bio','Bio key FRQs','50m'), b('apush','APUSH key themes','50m'), b('calc','Calc BC','40m'), b('mt','MT aural','35m'), f('Scroll','65m')] },
+    { date: 'May 2', dow: 5, weekend: true, blocks: [b('bio','Bio final','50m'), b('apush','APUSH final','45m'), b('mt','MT aural','35m'), f('Rest','80m')] },
+    { date: 'May 3', dow: 6, weekend: true, blocks: [b('bio','Bio light review','60m'), b('apush','APUSH light','55m'), b('calc','Calc BC','45m'), b('mt','MT light','40m'), f('Rest + games','3h+')] },
+  ]},
+  { weekLabel: 'Exam Week 1 — May 4–8', days: [
+    { date: 'May 4', dow: 0, exam: '★ BIO 8am', examS: 'bio', blocks: [b('apush','APUSH review','40m'), b('mt','MT aural','30m'), f('Recover','rest')] },
+    { date: 'May 5', dow: 1, blocks: [b('apush','APUSH final review','50m'), b('mt','MT aural','40m'), b('calc','Calc BC','35m'), f('Free','90m')] },
+    { date: 'May 6', dow: 2, blocks: [b('apush','APUSH','45m'), b('mt','MT','40m'), b('calc','Calc BC','30m')] },
+    { date: 'May 7', dow: 3, blocks: [b('apush','APUSH final','55m'), b('mt','MT aural','45m'), b('calc','Calc BC','40m'), f('Free','80m')] },
+    { date: 'May 8', dow: 4, exam: '★ APUSH 8am', examS: 'apush', blocks: [b('calc','Calc BC','40m'), b('mt','MT aural','35m'), b('lang','Lang essay','35m'), f('Celebrate','free!')] },
+    { date: 'May 9', dow: 5, weekend: true, blocks: [b('calc','Calc BC','40m'), b('mt','MT aural','40m'), b('lang','Lang essay','35m'), f('Free','90m')] },
+    { date: 'May 10', dow: 6, weekend: true, blocks: [b('calc','Calc BC mock','70m'), b('mt','MT full review','60m'), b('lang','Lang essay','50m'), f('Free','3h')] },
+  ]},
+  { weekLabel: 'Exam Week 2 — May 11–14', days: [
+    { date: 'May 11', dow: 0, exam: '★ CALC 8am + MT 12pm', examS: 'calc', doubleExam: 'mt', blocks: [] },
+    { date: 'May 12', dow: 1, blocks: [b('lang','Lang light review','40m'), f('Free — 4 down!','relax')] },
+    { date: 'May 13', dow: 2, exam: '★ LANG 8am', examS: 'lang', blocks: [f('Done! Almost there','free')] },
+    { date: 'May 14', dow: 3, exam: '★ CSP 12pm', examS: 'csp', blocks: [f('AP season DONE!','🎉🎉🎉')] },
+    { date: 'May 15', dow: 4, blocks: [f('Summer starts','→')] },
+    { date: 'May 16', dow: 5, weekend: true, blocks: [f('Summer','free')] },
+    { date: 'May 17', dow: 6, weekend: true, blocks: [f('Summer','free')] },
+  ]},
+];
+
+// Load done blocks from localStorage
+const DONE_KEY = 'ap_done_blocks';
+let done = {};
+try { done = JSON.parse(localStorage.getItem(DONE_KEY) || '{}'); } catch(e) {}
+
+function saveDone() {
+  try { localStorage.setItem(DONE_KEY, JSON.stringify(done)); } catch(e) {}
+}
+
+function toggleDone(id) {
+  done[id] = !done[id];
+  saveDone();
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('done', done[id]);
+}
+
+function blockHTML(blk, id) {
+  if (blk.s === 'free') return `<div class="free-block">${blk.l} <span style="font-size:8px;opacity:0.5;">${blk.m}</span></div>`;
+  if (blk.s === 'warn') return `<div class="warn-block">⚠ ${blk.l} <span style="font-family:'DM Mono',monospace;font-size:8px;opacity:0.7;">${blk.m}</span></div>`;
+  const c = S[blk.s];
+  const isDone = done[id] || false;
+  return `<div class="block${isDone ? ' done' : ''}" id="${id}" style="background:${c.bg};color:${c.color};border-color:${c.border};" onclick="toggleDone('${id}')">${blk.l}<span class="dur">${blk.m}</span></div>`;
+}
+
+const today = new Date(); today.setHours(0,0,0,0);
+function parseDate(str) { const d = new Date(str + ' 2026'); d.setHours(0,0,0,0); return d; }
+function isToday(str) { return parseDate(str).getTime() === today.getTime(); }
+function isPast(str) { return parseDate(str) < today; }
+
+let html = '';
+cal.forEach(week => {
+  html += `<div class="week-group"><div class="week-label">${week.weekLabel}</div><div class="days-row">`;
+  week.days.forEach(day => {
+    const todayFlag = isToday(day.date);
+    const pastFlag = day.past || isPast(day.date);
+    const cls = ['day-cell', day.weekend ? 'weekend' : '', day.exam ? 'exam-day' : '', pastFlag && !todayFlag ? 'past' : '', todayFlag ? 'today' : ''].filter(Boolean).join(' ');
+    const examC = day.examS ? S[day.examS] : null;
+    const borderStyle = examC ? `border-color:${examC.border};` : '';
+    html += `<div class="${cls}" style="${borderStyle}">`;
+    html += `<div class="date-label"><span class="day-name">${DNAMES[day.dow]}</span><br>${day.date}${todayFlag ? '<span class="today-dot"></span>' : ''}</div>`;
+    if (day.exam) {
+      const ec = S[day.examS];
+      html += `<div class="exam-badge" style="background:${ec.bg};color:${ec.color};">${day.exam}</div>`;
+      if (day.doubleExam) {
+        const ec2 = S[day.doubleExam];
+        html += `<div class="exam-badge" style="background:${ec2.bg};color:${ec2.color};">★ MT 12pm</div>`;
+      }
+    }
+    day.blocks.forEach((blk, i) => {
+      const id = `${day.date.replace(/ /g,'-')}-${i}`;
+      html += blockHTML(blk, id);
+    });
+    html += '</div>';
+  });
+  html += '</div></div>';
+});
+document.getElementById('cal').innerHTML = html;
+
+// Countdown
+function updateCountdown() {
+  const exams = [
+    { label: 'Bio', date: new Date('May 4 2026') },
+    { label: 'APUSH', date: new Date('May 8 2026') },
+    { label: 'Calc+MT', date: new Date('May 11 2026') },
+    { label: 'Lang', date: new Date('May 13 2026') },
+    { label: 'CSP', date: new Date('May 14 2026') },
+  ];
+  const now = new Date();
+  const el = document.getElementById('countdown');
+  let out = '';
+  exams.forEach(e => {
+    const diff = Math.ceil((e.date - now) / (1000 * 60 * 60 * 24));
+    if (diff >= 0) out += `<div class="countdown-item"><span class="countdown-num">${diff}</span><span class="countdown-label">${diff === 1 ? 'day' : 'days'} · ${e.label}</span></div>`;
+  });
+  el.innerHTML = out || '<span style="color:#555;font-size:12px;">All done!</span>';
+}
+updateCountdown();
+</script>
+</body>
+</html>
